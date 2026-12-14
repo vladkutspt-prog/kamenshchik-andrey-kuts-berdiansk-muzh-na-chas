@@ -40,11 +40,11 @@ class SiteSeoTests(unittest.TestCase):
             for node in sitemap.findall("sm:url/sm:loc", namespace)
         ]
         self.assertEqual(
-            urls, ["https://vladkutspt-prog.github.io/builderandres/"]
+            urls, ["https://vladkutspt-prog.github.io/builderandres-kamenshchik-andrey-kuts-berdiansk/"]
         )
         robots = (ROOT / "robots.txt").read_text(encoding="utf-8")
         self.assertIn("Allow: /", robots)
-        self.assertIn("https://vladkutspt-prog.github.io/builderandres/sitemap.xml", robots)
+        self.assertIn("https://vladkutspt-prog.github.io/builderandres-kamenshchik-andrey-kuts-berdiansk/sitemap.xml", robots)
 
     def test_phone_links_are_click_to_call(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
@@ -60,7 +60,7 @@ class SiteSeoTests(unittest.TestCase):
         self.assertIn("tel:+79900840565", links.values())
         self.assertIn("https://t.me/+79900840565", links.values())
         self.assertIn("https://max.ru/", links.values())
-        self.assertIn("https://vladkutspt-prog.github.io/builderandres/", links.values())
+        self.assertIn("https://vladkutspt-prog.github.io/builderandres-kamenshchik-andrey-kuts-berdiansk/", links.values())
 
     def test_site_renders_services_from_catalog_as_plain_text(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")

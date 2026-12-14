@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://vladkutspt-prog.github.io/builderandres/sitemap.xml
+Sitemap: https://vladkutspt-prog.github.io/builderandres-kamenshchik-andrey-kuts-berdiansk/sitemap.xml
