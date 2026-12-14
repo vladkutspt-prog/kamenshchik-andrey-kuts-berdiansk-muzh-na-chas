@@ -85,7 +85,7 @@ class SiteSeoTests(unittest.TestCase):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
         favicon = ET.parse(ROOT / "favicon.svg").getroot()
         self.assertIn('<span class="brand-mark" aria-hidden="true">А.</span>', html)
-        self.assertIn('<span class="brand-name">Куц Андрей - Мастер</span>', html)
+        self.assertIn('<span class="brand-name">КУЦ АНДРЕЙ - МАСТЕР</span>', html)
         paths = [
             element.attrib.get("d", "")
             for element in favicon.findall(
