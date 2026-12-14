@@ -112,14 +112,18 @@ class SiteSeoTests(unittest.TestCase):
         ))
         self.assertEqual(
             catalog["categories"][-1]["title"],
-            "Печи — ремонт и прочистка",
+            "Ремонт печи и прочистка дымохода",
         )
         self.assertEqual(
             [
                 service["title"]
                 for service in catalog["categories"][-1]["services"]
             ],
-            ["Починка и ремонт печи", "Прочистка печи и дымохода"],
+            ["Починка печи / прочистка"],
+        )
+        self.assertEqual(
+            catalog["categories"][-1]["services"][0]["id"],
+            "pechi-i-kaminy",
         )
         visible_services = [
             service["title"]
