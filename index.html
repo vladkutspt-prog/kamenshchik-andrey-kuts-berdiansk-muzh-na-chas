@@ -441,7 +441,7 @@
       </div>
     </section>
 
-    <section class="reviews" id="reviews" aria-labelledby="reviews-title">
+    <section class="reviews" id="reviews" aria-labelledby="reviews-title" hidden>
       <div class="wrap">
         <div class="section-head">
           <div class="section-kicker">Мнение клиентов</div>
@@ -595,7 +595,10 @@
           }
           return article;
         }).filter(Boolean);
-        if (cards.length) container.replaceChildren(...cards);
+        if (cards.length) {
+          container.replaceChildren(...cards);
+          document.getElementById("reviews").hidden = false;
+        }
       } catch (error) {
         console.error("Could not display public reviews.", error);
       }

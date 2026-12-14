@@ -122,6 +122,9 @@ class SiteSeoTests(unittest.TestCase):
         self.assertIn('fetch(`catalog.json?', html)
         self.assertIn('fetch(`reviews.json?', html)
         self.assertIn("quote.textContent = review.text", html)
+        self.assertIn('id="reviews" aria-labelledby="reviews-title" hidden', html)
+        self.assertIn('document.getElementById("reviews").hidden = false', html)
+        self.assertIn("if (cards.length)", html)
         self.assertIn("/отзыв", html)
         static_ids = re.findall(
             r'<article class="work" data-service-id="([^"]+)">',
