@@ -102,6 +102,33 @@ class SiteSeoTests(unittest.TestCase):
             category["services"]
             for category in catalog["categories"]
         ))
+        self.assertEqual(
+            catalog["categories"][-1]["title"],
+            "Печи — ремонт и прочистка",
+        )
+        self.assertEqual(
+            [
+                service["title"]
+                for service in catalog["categories"][-1]["services"]
+            ],
+            ["Починка и ремонт печи", "Прочистка печи и дымохода"],
+        )
+        visible_services = [
+            service["title"]
+            for category in catalog["categories"]
+            for service in category["services"]
+        ]
+        for expected in (
+            "Черновая кладка",
+            "Ремонтные работы в квартире и доме",
+            "Заливка фундамента",
+            "Укладка дорожек природным камнем",
+            "Облицовка дома природным камнем",
+            "Штукатурка стен",
+            "Муж на час в Бердянске",
+        ):
+            with self.subTest(service=expected):
+                self.assertIn(expected, visible_services)
 
 
 if __name__ == "__main__":
