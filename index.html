@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#17201d">
   <meta name="description" content="Профессиональный каменщик Андрей: печи, кладка, плитка в ванной, сантехника, траншеи и ландшафтные работы. Бердянск, Мариуполь, Мелитополь и окрестности. Опыт более 20 лет.">
   <meta name="robots" content="index,follow">
+  <meta name="telegram-bot-url" content="">
   <link rel="canonical" href="https://vladkutspt-prog.github.io/builderandres/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ru_RU">
@@ -31,6 +32,7 @@
     }
 
     * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
     html { scroll-behavior: smooth; }
     body {
       margin: 0;
@@ -156,8 +158,10 @@
     }
     .work:nth-child(odd) { margin-right: 28px; }
     .work-number { color: var(--accent-light); font: 600 13px Manrope, sans-serif; }
+    .work-category { display: block; margin-bottom: 4px; color: var(--accent-light); font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
     .work h3 { margin: 0 0 5px; font-size: 18px; letter-spacing: -.02em; }
     .work p { margin: 0; color: var(--muted); font-size: 14px; }
+    .work-call { display: inline-block; margin-top: 10px; color: var(--accent-light); font-size: 13px; font-weight: 700; text-decoration: none; }
     .note-band {
       display: grid;
       grid-template-columns: 1fr auto;
@@ -263,6 +267,7 @@
             <a class="button button-primary" href="tel:+79900840565">Позвонить · +7 990 084-05-65</a>
             <a class="button button-quiet" href="https://t.me/+79900840565" target="_blank" rel="noopener noreferrer">Telegram</a>
             <a class="button button-quiet" href="https://max.ru/" target="_blank" rel="noopener noreferrer">MAX — найти по номеру</a>
+            <a class="button button-quiet" data-bot-link href="#" hidden>Оставить заявку в боте</a>
             <a class="button button-quiet" href="#raboty">Посмотреть работы <span aria-hidden="true">↓</span></a>
           </div>
           <div class="trust-row"><span>Более 20 лет опыта</span><span>Бердянск и рядом</span><span>Расчёт после разговора</span></div>
@@ -274,16 +279,10 @@
       <div class="section-head">
         <div class="section-kicker">Чем могу помочь</div>
         <h2 id="works-title">Работы по дому и участку</h2>
-        <p>Основное направление — каменная кладка и печные работы. Также выполняю другие строительные и хозяйственные работы. Состав и объём обсудим по телефону.</p>
+        <p>Основное направление — каменная кладка и печные работы. Перечень услуг загружается из рабочего каталога; возможность выполнения, состав и объём согласуем по телефону.</p>
       </div>
-      <div class="work-list">
-        <article class="work"><span class="work-number">01</span><div><h3>Кладка и работа каменщика</h3><p>Кладка стен, перегородок и других конструкций из кирпича и блоков.</p></div></article>
-        <article class="work"><span class="work-number">02</span><div><h3>Печи и дымоходы</h3><p>Кладка и ремонт печей, каминов и дымоходов — после осмотра и обсуждения задачи.</p></div></article>
-        <article class="work"><span class="work-number">03</span><div><h3>Плитка в ванной</h3><p>Подготовка поверхностей и укладка плитки в ванной комнате и других помещениях.</p></div></article>
-        <article class="work"><span class="work-number">04</span><div><h3>Сантехника</h3><p>Установка и замена сантехнического оборудования и подключений.</p></div></article>
-        <article class="work"><span class="work-number">05</span><div><h3>Траншеи и земляные работы</h3><p>Копание траншей под коммуникации и другие задачи на участке.</p></div></article>
-        <article class="work"><span class="work-number">06</span><div><h3>Ландшафтный дизайн и благоустройство</h3><p>Планирование и практические работы по обустройству участка.</p></div></article>
-        <article class="work"><span class="work-number">07</span><div><h3>Другие строительные работы</h3><p>Небольшой ремонт и задачи по дому — расскажите, что нужно сделать.</p></div></article>
+      <div class="work-list" id="workList" aria-live="polite">
+        <p role="status">Загружаем виды работ…</p>
       </div>
       <div class="note-band" style="margin-top:30px">
         <p><strong>Каждая работа начинается с разговора.</strong><br>Опишите задачу, отправьте фото при необходимости — обсудим возможность выезда, объём, сроки и стоимость.</p>
@@ -342,6 +341,73 @@
       <span><a href="tel:+79900840565">+7 990 084-05-65</a> · Бердянск, Мариуполь, Мелитополь</span>
     </div>
   </footer>
-  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    async function renderWorkCatalog() {
+      const container = document.getElementById("workList");
+      try {
+        const response = await fetch(`catalog.json?updated=${Date.now()}`, { cache: "no-store" });
+        if (!response.ok) throw new Error(`Catalog request failed: ${response.status}`);
+        const catalog = await response.json();
+        if (!catalog || !Array.isArray(catalog.categories)) {
+          throw new Error("Catalog has an invalid shape");
+        }
+
+        const entries = catalog.categories.flatMap(category =>
+          (category.services || []).map(service => ({ category, service }))
+        );
+        if (!entries.length) {
+          container.textContent = "Сейчас список работ обновляется. Позвоните Андрею, чтобы уточнить услуги.";
+          return;
+        }
+
+        const cards = entries.map(({ category, service }, index) => {
+          const article = document.createElement("article");
+          article.className = "work";
+          const number = document.createElement("span");
+          number.className = "work-number";
+          number.textContent = String(index + 1).padStart(2, "0");
+          const content = document.createElement("div");
+          const categoryLabel = document.createElement("span");
+          categoryLabel.className = "work-category";
+          categoryLabel.textContent = category.title;
+          const title = document.createElement("h3");
+          title.textContent = service.title;
+          const description = document.createElement("p");
+          description.textContent = service.description || "";
+          const call = document.createElement("a");
+          call.className = "work-call";
+          call.href = "tel:+79900840565";
+          call.textContent = "Обсудить по телефону →";
+          const botLink = document.createElement("a");
+          botLink.className = "work-call";
+          botLink.dataset.botLink = "";
+          botLink.href = "#";
+          botLink.hidden = true;
+          botLink.textContent = "Оставить заявку в боте →";
+          content.append(categoryLabel, title, description, call, botLink);
+          article.append(number, content);
+          return article;
+        });
+        container.replaceChildren(...cards);
+      } catch (error) {
+        console.error("Could not display the construction-work catalog.", error);
+        container.textContent = "Не удалось загрузить список работ. Позвоните Андрею: +7 990 084-05-65.";
+      }
+    }
+
+    const botUrl = document.querySelector('meta[name="telegram-bot-url"]').content.trim();
+    if (/^https:\/\/t\.me\/[A-Za-z0-9_]+$/.test(botUrl)) {
+      document.querySelectorAll("[data-bot-link]").forEach(link => {
+        link.href = botUrl;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.hidden = false;
+      });
+    }
+
+    renderWorkCatalog();
+  </script>
 </body>
 </html>

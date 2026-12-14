@@ -1,3 +1,4 @@
+import json
 import re
 import sys
 import unittest
@@ -58,6 +59,19 @@ class SiteSeoTests(unittest.TestCase):
         self.assertIn("tel:+79900840565", links.values())
         self.assertIn("https://t.me/+79900840565", links.values())
         self.assertIn("https://max.ru/", links.values())
+        self.assertIn("https://vladkutspt-prog.github.io/builderandres/", links.values())
+
+    def test_site_renders_services_from_catalog_as_plain_text(self):
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        catalog = json.loads((ROOT / "catalog.json").read_text(encoding="utf-8"))
+        self.assertIn('id="workList"', html)
+        self.assertIn('fetch(`catalog.json?', html)
+        self.assertIn("title.textContent = service.title", html)
+        self.assertNotIn("innerHTML", html)
+        self.assertTrue(all(
+            category["services"]
+            for category in catalog["categories"]
+        ))
 
 
 if __name__ == "__main__":
