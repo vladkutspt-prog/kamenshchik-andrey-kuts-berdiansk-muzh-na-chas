@@ -50,6 +50,20 @@ class SiteSeoTests(unittest.TestCase):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
         self.assertRegex(html, re.compile(r'href="tel:\+79900840565"'))
 
+    def test_site_qr_short_link_and_phone_contact_card_are_published(self):
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        qr = ROOT / "assets" / "qr" / "site.svg"
+        contact = ROOT / "andrey-kuts.vcf"
+        self.assertTrue(qr.is_file())
+        self.assertTrue(contact.is_file())
+        self.assertIn('src="assets/qr/site.svg"', html)
+        self.assertIn("https://is.gd/KOzzfT", html)
+        self.assertIn('href="andrey-kuts.vcf" download', html)
+        vcard = contact.read_text(encoding="utf-8")
+        self.assertIn("FN:Андрей Куц", vcard)
+        self.assertIn("TEL;TYPE=CELL,VOICE:+79900840565", vcard)
+        self.assertIn("VERSION:3.0", vcard)
+
     def test_bot_offers_phone_telegram_and_max_contact(self):
         buttons = [
             button

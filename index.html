@@ -54,7 +54,13 @@
       font-size: 13px;
     }
     .topline a { color: var(--ink); text-decoration: none; }
-    header { padding: 22px 0; }
+    .site-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      padding: 22px 0;
+    }
     .brand { display: flex; align-items: center; gap: 13px; text-decoration: none; }
     .brand-mark {
       display: grid;
@@ -68,6 +74,32 @@
     }
     .brand-name { font: 700 15px Manrope, sans-serif; letter-spacing: .12em; text-transform: uppercase; }
     .brand-caption { color: var(--muted); font-size: 12px; }
+    .site-share {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      flex: 0 0 auto;
+    }
+    .site-qr {
+      display: block;
+      width: 76px;
+      height: 76px;
+      padding: 4px;
+      background: #fff;
+    }
+    .site-qr img { display: block; width: 100%; height: 100%; }
+    .site-share-copy {
+      display: grid;
+      gap: 5px;
+      max-width: 150px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.35;
+    }
+    .site-share-copy a { color: var(--accent-light); font-weight: 700; overflow-wrap: anywhere; }
     .hero {
       position: relative;
       overflow: hidden;
@@ -204,6 +236,9 @@
     @media (max-width: 700px) {
       .wrap { width: min(var(--max), calc(100% - 28px)); }
       .topline-inner { min-height: 48px; font-size: 11px; }
+      .site-header { align-items: flex-start; flex-wrap: wrap; }
+      .site-share { width: 100%; }
+      .site-share-copy { max-width: none; }
       .hero { min-height: 490px; }
       .hero-content { padding: 58px 24px; }
       .hero::after { right: -14%; width: 50%; opacity: .7; }
@@ -249,11 +284,21 @@
       <a href="tel:+79900840565" aria-label="Позвонить Андрею по номеру +7 990 084-05-65">+7 990 084-05-65</a>
     </div>
   </div>
-  <header class="wrap">
+  <header class="wrap site-header">
     <a class="brand" href="#top" aria-label="Андрей — строительные работы, на главную">
       <span class="brand-mark" aria-hidden="true">А.</span>
       <span><span class="brand-name">Андрей · мастер</span><br><span class="brand-caption">Строительные и каменные работы</span></span>
     </a>
+    <aside class="site-share" aria-label="QR-код сайта и контакт Андрея">
+      <a class="site-qr" href="assets/qr/site.svg" target="_blank" rel="noopener noreferrer">
+        <img src="assets/qr/site.svg" alt="QR-код для открытия сайта Андрея" />
+      </a>
+      <div class="site-share-copy">
+        <span>Сайт и контакты Андрея</span>
+        <a href="https://is.gd/KOzzfT" target="_blank" rel="noopener noreferrer">Короткая ссылка: is.gd/KOzzfT</a>
+        <a href="andrey-kuts.vcf" download>Сохранить контакт на телефон</a>
+      </div>
+    </aside>
   </header>
 
   <main id="top">
