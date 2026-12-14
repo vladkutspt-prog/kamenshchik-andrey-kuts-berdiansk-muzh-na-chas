@@ -12,6 +12,11 @@ import bot
 
 
 class SiteSeoTests(unittest.TestCase):
+    SITE_URL = (
+        "https://vladkutspt-prog.github.io/"
+        "kamenshchik-andrey-kuts-berdiansk-muzh-na-chas/"
+    )
+
     def test_homepage_contains_local_seo_and_contact(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
         for phrase in (
@@ -40,11 +45,11 @@ class SiteSeoTests(unittest.TestCase):
             for node in sitemap.findall("sm:url/sm:loc", namespace)
         ]
         self.assertEqual(
-            urls, ["https://vladkutspt-prog.github.io/builderandres-kamenshchik-andrey-kuts-berdiansk/"]
+            urls, [self.SITE_URL]
         )
         robots = (ROOT / "robots.txt").read_text(encoding="utf-8")
         self.assertIn("Allow: /", robots)
-        self.assertIn("https://vladkutspt-prog.github.io/builderandres-kamenshchik-andrey-kuts-berdiansk/sitemap.xml", robots)
+        self.assertIn(f"{self.SITE_URL}sitemap.xml", robots)
 
     def test_phone_links_are_click_to_call(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
@@ -57,7 +62,10 @@ class SiteSeoTests(unittest.TestCase):
         self.assertTrue(qr.is_file())
         self.assertTrue(contact.is_file())
         self.assertIn('src="assets/qr/site.svg"', html)
-        self.assertIn("https://is.gd/KOzzfT", html)
+        self.assertIn("https://is.gd/LzITig", html)
+        self.assertNotIn("BuilderAndres", html)
+        self.assertIn(f"<link rel=\"canonical\" href=\"{self.SITE_URL}\">", html)
+        self.assertIn(f'"url": "{self.SITE_URL}"', html)
         self.assertIn('href="andrey-kuts.vcf" download', html)
         vcard = contact.read_text(encoding="utf-8")
         self.assertIn("FN:Андрей Куц", vcard)
@@ -89,7 +97,7 @@ class SiteSeoTests(unittest.TestCase):
         self.assertIn("tel:+79900840565", links.values())
         self.assertIn("https://t.me/+79900840565", links.values())
         self.assertIn("https://max.ru/", links.values())
-        self.assertIn("https://vladkutspt-prog.github.io/builderandres-kamenshchik-andrey-kuts-berdiansk/", links.values())
+        self.assertIn(self.SITE_URL, links.values())
 
     def test_site_renders_services_from_catalog_as_plain_text(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
