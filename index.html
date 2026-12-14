@@ -194,6 +194,13 @@
     .work h3 { margin: 0 0 5px; font-size: 18px; letter-spacing: -.02em; }
     .work p { margin: 0; color: var(--muted); font-size: 14px; }
     .work-call { display: inline-block; margin-top: 10px; color: var(--accent-light); font-size: 13px; font-weight: 700; text-decoration: none; }
+    .work-detail-link { margin-right: 16px; }
+    .reviews { background: #1d2823; border-block: 1px solid var(--line); }
+    .review-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .review-card { padding: 22px; border: 1px solid var(--line); background: var(--panel); }
+    .review-card blockquote { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .review-card time { display: block; margin-top: 12px; color: var(--muted); font-size: 12px; }
+    .review-note { margin-top: 24px; color: var(--muted); font-size: 14px; }
     .note-band {
       display: grid;
       grid-template-columns: 1fr auto;
@@ -245,6 +252,7 @@
       .hero-copy { font-size: 16px; }
       section { padding: 64px 0; }
       .work-list { grid-template-columns: 1fr; }
+      .review-list { grid-template-columns: 1fr; }
       .work:nth-child(odd) { margin-right: 0; }
       .area-grid { grid-template-columns: 1fr; gap: 26px; }
       .steps { grid-template-columns: 1fr; }
@@ -433,6 +441,20 @@
       </div>
     </section>
 
+    <section class="reviews" id="reviews" aria-labelledby="reviews-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="section-kicker">Мнение клиентов</div>
+          <h2 id="reviews-title">Отзывы</h2>
+          <p>Публикуются только отзывы, которые автор передал через Telegram-бота и одобрил администратор.</p>
+        </div>
+        <div class="review-list" id="reviewList" aria-live="polite">
+          <p class="review-empty">Пока нет опубликованных отзывов. Не добавляем вымышленные отзывы.</p>
+        </div>
+        <p class="review-note">Чтобы оставить отзыв, откройте Telegram-бот Андрея и отправьте команду <code>/отзыв</code>. Сначала отзыв проверит администратор; без одобрения на сайте он не появится.</p>
+      </div>
+    </section>
+
     <section class="area" aria-labelledby="area-title">
       <div class="wrap area-grid">
         <div class="section-head" style="margin:0">
@@ -520,6 +542,10 @@
           title.textContent = service.title;
           const description = document.createElement("p");
           description.textContent = service.description || "";
+          const detail = document.createElement("a");
+          detail.className = "work-call work-detail-link";
+          detail.href = `works/${encodeURIComponent(service.id)}/`;
+          detail.textContent = "Подробнее об услуге →";
           const call = document.createElement("a");
           call.className = "work-call";
           call.href = "tel:+79900840565";
@@ -530,7 +556,7 @@
           botLink.href = "#";
           botLink.hidden = true;
           botLink.textContent = "Оставить заявку в боте →";
-          content.append(categoryLabel, title, description, call, botLink);
+          content.append(categoryLabel, title, description, detail, call, botLink);
           article.append(number, content);
           return article;
         });
@@ -540,6 +566,38 @@
         if (!container.querySelector(".work")) {
           container.textContent = "Не удалось загрузить список работ. Позвоните Андрею: +7 990 084-05-65.";
         }
+      }
+    }
+
+    async function renderReviews() {
+      const container = document.getElementById("reviewList");
+      try {
+        const response = await fetch(`reviews.json?updated=${Date.now()}`, { cache: "no-store" });
+        if (!response.ok) throw new Error(`Reviews request failed: ${response.status}`);
+        const data = await response.json();
+        if (!data || !Array.isArray(data.reviews)) {
+          throw new Error("Reviews have an invalid shape");
+        }
+        if (!data.reviews.length) return;
+        const cards = data.reviews.map(review => {
+          if (typeof review.text !== "string" || !review.text.trim()) return null;
+          const article = document.createElement("article");
+          article.className = "review-card";
+          const quote = document.createElement("blockquote");
+          quote.textContent = review.text;
+          article.append(quote);
+          const published = new Date(review.createdAt);
+          if (Number.isFinite(published.getTime())) {
+            const date = document.createElement("time");
+            date.dateTime = published.toISOString();
+            date.textContent = published.toLocaleDateString("ru-RU");
+            article.append(date);
+          }
+          return article;
+        }).filter(Boolean);
+        if (cards.length) container.replaceChildren(...cards);
+      } catch (error) {
+        console.error("Could not display public reviews.", error);
       }
     }
 
@@ -554,6 +612,7 @@
     }
 
     renderWorkCatalog();
+    renderReviews();
   </script>
 </body>
 </html>

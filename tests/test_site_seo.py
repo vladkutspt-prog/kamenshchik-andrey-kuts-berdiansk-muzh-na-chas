@@ -10,6 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import bot
+import generate_service_pages
 
 
 class SiteSeoTests(unittest.TestCase):
@@ -45,8 +46,15 @@ class SiteSeoTests(unittest.TestCase):
             node.text
             for node in sitemap.findall("sm:url/sm:loc", namespace)
         ]
+        catalog = json.loads((ROOT / "catalog.json").read_text(encoding="utf-8"))
+        service_urls = [
+            f"{self.SITE_URL}works/{service['id']}/"
+            for category in catalog["categories"]
+            for service in category["services"]
+        ]
         self.assertEqual(
-            urls, [self.SITE_URL]
+            urls,
+            [self.SITE_URL, *service_urls],
         )
         robots = (ROOT / "robots.txt").read_text(encoding="utf-8")
         self.assertIn("Allow: /", robots)
@@ -111,6 +119,10 @@ class SiteSeoTests(unittest.TestCase):
             category["services"]
             for category in catalog["categories"]
         ))
+        self.assertIn('fetch(`catalog.json?', html)
+        self.assertIn('fetch(`reviews.json?', html)
+        self.assertIn("quote.textContent = review.text", html)
+        self.assertIn("/отзыв", html)
         static_ids = re.findall(
             r'<article class="work" data-service-id="([^"]+)">',
             html,
@@ -157,6 +169,26 @@ class SiteSeoTests(unittest.TestCase):
         ):
             with self.subTest(service=expected):
                 self.assertIn(expected, visible_services)
+
+    def test_service_pages_have_photo_placeholders_and_match_catalog(self):
+        catalog = json.loads((ROOT / "catalog.json").read_text(encoding="utf-8"))
+        generated_urls = generate_service_pages.generate(ROOT)
+        expected_ids = [
+            service["id"]
+            for category in catalog["categories"]
+            for service in category["services"]
+        ]
+        self.assertEqual(len(generated_urls), len(expected_ids) + 1)
+        for service_id in expected_ids:
+            with self.subTest(service_id=service_id):
+                page = ROOT / "works" / service_id / "index.html"
+                html = page.read_text(encoding="utf-8")
+                self.assertIn('rel="canonical"', html)
+                self.assertIn("Фото этой работы добавим после съёмки", html)
+                self.assertIn('href="tel:+79900840565"', html)
+                self.assertIn(f"works/{service_id}/", html)
+                self.assertIn('fetch("../../catalog.json?', html)
+                self.assertIn('document.getElementById("service-title").textContent = title', html)
 
 
 if __name__ == "__main__":
