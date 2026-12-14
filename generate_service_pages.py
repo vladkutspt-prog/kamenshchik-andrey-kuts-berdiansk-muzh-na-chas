@@ -1,14 +1,14 @@
 import html
 import json
 from pathlib import Path
+import re
 import xml.etree.ElementTree as ET
-
-from catalog_store import validate_catalog
 
 
 ROOT = Path(__file__).resolve().parent
 SITE_URL = "https://vladkutspt-prog.github.io/kamenshchik-andrey-kuts-berdiansk-muzh-na-chas/"
 SITEMAP_NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
+SERVICE_ID_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 
 
 def render_page(category: dict, service: dict, page_url: str) -> str:
@@ -132,9 +132,27 @@ def render_page(category: dict, service: dict, page_url: str) -> str:
 
 
 def generate(root: Path = ROOT) -> list[str]:
-    catalog = validate_catalog(
-        json.loads((root / "catalog.json").read_text(encoding="utf-8"))
-    )
+    catalog = json.loads((root / "catalog.json").read_text(encoding="utf-8"))
+    if not isinstance(catalog, dict) or not isinstance(catalog.get("categories"), list):
+        raise ValueError("Каталог должен содержать список categories.")
+    service_ids: set[str] = set()
+    for category in catalog["categories"]:
+        if (
+            not isinstance(category, dict)
+            or not isinstance(category.get("title"), str)
+            or not isinstance(category.get("services"), list)
+        ):
+            raise ValueError("У категории должны быть название и список услуг.")
+        for service in category["services"]:
+            if (
+                not isinstance(service, dict)
+                or not isinstance(service.get("id"), str)
+                or not SERVICE_ID_PATTERN.fullmatch(service["id"])
+                or service["id"] in service_ids
+                or not isinstance(service.get("title"), str)
+            ):
+                raise ValueError("У каждой услуги должен быть уникальный корректный ID и название.")
+            service_ids.add(service["id"])
     urls: list[str] = [SITE_URL]
     for category in catalog["categories"]:
         for service in category["services"]:

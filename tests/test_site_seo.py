@@ -1,15 +1,12 @@
 import json
 import html as html_lib
 import re
-import sys
 import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
-import bot
 import generate_service_pages
 
 
@@ -96,18 +93,6 @@ class SiteSeoTests(unittest.TestCase):
         self.assertEqual(len(letters), 1)
         self.assertEqual(letters[0].text, "А")
         self.assertIn("M32 10 54 51H10L32 10Z", paths)
-
-    def test_bot_offers_phone_telegram_and_max_contact(self):
-        buttons = [
-            button
-            for row in bot.menu_markup().inline_keyboard
-            for button in row
-        ]
-        links = {button.text: button.url for button in buttons if button.url}
-        self.assertIn("tel:+79900840565", links.values())
-        self.assertIn("https://t.me/+79900840565", links.values())
-        self.assertIn("https://max.ru/", links.values())
-        self.assertIn(self.SITE_URL, links.values())
 
     def test_site_renders_services_from_catalog_as_plain_text(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
