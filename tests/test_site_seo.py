@@ -1,4 +1,5 @@
 import json
+import html as html_lib
 import re
 import sys
 import unittest
@@ -110,6 +111,21 @@ class SiteSeoTests(unittest.TestCase):
             category["services"]
             for category in catalog["categories"]
         ))
+        static_ids = re.findall(
+            r'<article class="work" data-service-id="([^"]+)">',
+            html,
+        )
+        expected_services = [
+            service
+            for category in catalog["categories"]
+            for service in category["services"]
+        ]
+        self.assertEqual(static_ids, [service["id"] for service in expected_services])
+        for service in expected_services:
+            with self.subTest(service=service["id"]):
+                self.assertIn(f"<h3>{html_lib.escape(service['title'])}</h3>", html)
+                self.assertIn(f"<p>{html_lib.escape(service['description'])}</p>", html)
+        self.assertIn('if (!container.querySelector(".work"))', html)
         self.assertEqual(
             catalog["categories"][-1]["title"],
             "Ремонт печи и прочистка дымохода",
