@@ -1,10 +1,13 @@
 import re
+import sys
 import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+import bot
 
 
 class SiteSeoTests(unittest.TestCase):
@@ -44,6 +47,17 @@ class SiteSeoTests(unittest.TestCase):
     def test_phone_links_are_click_to_call(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
         self.assertRegex(html, re.compile(r'href="tel:\+79900840565"'))
+
+    def test_bot_offers_phone_telegram_and_max_contact(self):
+        buttons = [
+            button
+            for row in bot.menu_markup().inline_keyboard
+            for button in row
+        ]
+        links = {button.text: button.url for button in buttons if button.url}
+        self.assertIn("tel:+79900840565", links.values())
+        self.assertIn("https://t.me/+79900840565", links.values())
+        self.assertIn("https://max.ru/", links.values())
 
 
 if __name__ == "__main__":
