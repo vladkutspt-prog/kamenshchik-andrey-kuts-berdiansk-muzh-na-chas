@@ -20,7 +20,7 @@ class SiteSeoTests(unittest.TestCase):
             'rel="canonical"',
             "Бердянск",
             "Мариуполь",
-            "Мелитополь",
+            "Луначарское",
             "+79900840565",
             "https://t.me/+79900840565",
             "https://max.ru/",
@@ -30,6 +30,7 @@ class SiteSeoTests(unittest.TestCase):
         ):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, html)
+        self.assertNotIn("Мелитополь", html)
 
     def test_sitemap_and_robots_are_valid_and_match(self):
         sitemap = ET.parse(ROOT / "sitemap.xml").getroot()
