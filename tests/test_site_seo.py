@@ -64,6 +64,23 @@ class SiteSeoTests(unittest.TestCase):
         self.assertIn("TEL;TYPE=CELL,VOICE:+79900840565", vcard)
         self.assertIn("VERSION:3.0", vcard)
 
+    def test_header_and_favicon_use_masonic_square_compasses_and_a(self):
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        favicon = ET.parse(ROOT / "favicon.svg").getroot()
+        self.assertIn('src="favicon.svg"', html)
+        self.assertIn("циркуль, наугольник и буква А", html)
+        paths = [
+            element.attrib.get("d", "")
+            for element in favicon.findall(
+                ".//{http://www.w3.org/2000/svg}path"
+            )
+        ]
+        self.assertGreaterEqual(len(paths), 2)
+        self.assertTrue(any("29 56v29h38V56" in path for path in paths))
+        letters = favicon.findall(".//{http://www.w3.org/2000/svg}text")
+        self.assertEqual(len(letters), 1)
+        self.assertEqual(letters[0].text, "А")
+
     def test_bot_offers_phone_telegram_and_max_contact(self):
         buttons = [
             button

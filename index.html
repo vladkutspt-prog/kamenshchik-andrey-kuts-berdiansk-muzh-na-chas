@@ -64,14 +64,11 @@
     .brand { display: flex; align-items: center; gap: 13px; text-decoration: none; }
     .brand-mark {
       display: grid;
-      width: 42px;
-      height: 42px;
-      place-items: center;
-      border: 1px solid rgba(212, 147, 85, .55);
-      color: var(--accent-light);
-      font: 800 17px Manrope, sans-serif;
-      letter-spacing: -.08em;
+      width: 52px;
+      height: 52px;
+      flex: 0 0 auto;
     }
+    .brand-mark img { display: block; width: 100%; height: 100%; }
     .brand-name { font: 700 15px Manrope, sans-serif; letter-spacing: .12em; text-transform: uppercase; }
     .brand-caption { color: var(--muted); font-size: 12px; }
     .site-share {
@@ -286,7 +283,7 @@
   </div>
   <header class="wrap site-header">
     <a class="brand" href="#top" aria-label="Андрей — строительные работы, на главную">
-      <span class="brand-mark" aria-hidden="true">А.</span>
+      <span class="brand-mark"><img src="favicon.svg" alt="Масонский символ: циркуль, наугольник и буква А"></span>
       <span><span class="brand-name">Андрей · мастер</span><br><span class="brand-caption">Строительные и каменные работы</span></span>
     </a>
     <aside class="site-share" aria-label="QR-код сайта и контакт Андрея">
